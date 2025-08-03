@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Player with Multiple Audio Tracks</title>
+    <link href="https://unpkg.com/video.js/dist/video-js.css" rel="stylesheet">
+    <script src="https://unpkg.com/video.js/dist/video.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .video-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 3840px;
+            margin: 0 auto;
+        }
+
+        .video-js {
+            width: 100%;
+            max-width: 3840px;
+            height: auto;
+        }
+
+        #audioMenu {
+            text-align: center;
+        }
+
+        #audioMenu strong {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 20px;
+            }
+
+            button {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        <!-- Video.js player -->
+        <video id="video" class="video-js vjs-default-skin" controls preload="auto">
+            <source src="{{ m3u8_file }}" type="application/x-mpegURL">
+        </video>
+
+        <!-- Container for audio track selection -->
+        <div id="audioMenu"></div>
+    </div>
+
+    <h2>Welcome to the Admin Panel</h2>
+    <p>You are successfully logged in.</p>
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+    <script>
+        var video = document.getElementById('video');
+
+        if (Hls.isSupported()) {
+            var hls = new Hls();
+            hls.loadSource('{{ m3u8_file }}');
+            hls.attachMedia(video);
+
+            hls.on(Hls.Events.MANIFEST_PARSED, function(event, data) {
+                console.log('Manifest parsed:', data);
+                var audioTracks = hls.audioTracks;
+
+                if (audioTracks.length > 1) {
+                    var audioMenu = document.getElementById('audioMenu');
+                    audioMenu.innerHTML = '<strong>Select Audio Track:</strong>';
+
+                    audioTracks.forEach(function(track, index) {
+                        var button = document.createElement('button');
+                        button.innerHTML = track.name || 'Track ' + (index + 1);
+                        button.onclick = function() {
+                            hls.audioTrack = index;
+                            console.log('Switched to audio track ' + index);
+                        };
+                        audioMenu.appendChild(button);
+                    });
+                } else {
+                    console.log('Only one audio track available');
+                }
+            });
+
+            hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, function(event, data) {
+                console.log('Audio track switched to:', data.id);
+            });
+
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = '{{ m3u8_file }}';
+        }
+    </script>
+</body>
+</html>

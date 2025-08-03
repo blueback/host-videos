@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .video-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px;
+        }
+
+        .video-item {
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .video-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .thumbnail-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .video-thumbnail-wrapper {
+            position: relative;
+            width: calc(33.33% - 10px); /* 3 thumbnails per row with gap */
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            background-color: #f0f0f0; /* Fallback color */
+            flex: 1 1 calc(33.33% - 10px); /* Flexible width */
+        }
+
+        .video-thumbnail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Ensures the entire image is visible */
+        }
+
+        a {
+            display: block;
+            text-decoration: none;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        a:hover {
+            color: #007BFF;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .video-thumbnail-wrapper {
+                width: calc(50% - 10px); /* 2 thumbnails per row */
+                flex: 1 1 calc(50% - 10px);
+            }
+
+            a {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .video-thumbnail-wrapper {
+                width: 100%; /* 1 thumbnail per row */
+                flex: 1 1 100%;
+            }
+
+            .video-item {
+                width: 90%;
+            }
+
+            a {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h2>Welcome to the Admin Panel</h2>
+    <p>You are successfully logged in.</p>
+    <a href="{{ url_for('logout') }}">Logout</a>
+    <a href="/bookmarks">Bookmarked-Links</a>
+    <a href="/randomhome">Random-Videos</a>
+    <a href="/searchhome">Search-Videos</a>
+    <h1>Available Videos</h1>
+    <div class="video-list">
+        {% for file in files %}
+        <div class="video-item">
+            <div class="thumbnail-container">
+                {% for thumbnail in file.thumbnails %}
+                <div class="video-thumbnail-wrapper">
+                    <img class="video-thumbnail" src="/{{ thumbnail }}" alt="Thumbnail for {{ file.name }}" loading="lazy">
+                </div>
+                {% endfor %}
+            </div>
+            <a href="/{{ file.video_path }}">{{ file.name }}</a>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
