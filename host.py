@@ -305,7 +305,7 @@ def serve_thumbnail(filename):# {{{
 
 if __name__ == '__main__':
     assert len(sys.argv) == 2
-    ADMIN_PASSWORD = sys.argv
+    ADMIN_PASSWORD = sys.argv[1]
     assert os.path.exists(PRE_CACHE_DIR)
     assert os.path.exists(PRE_THUMBNAIL_DIR)
     list_videos_flattener(PRE_CACHE_DIR, "videos", list_of_videos)
